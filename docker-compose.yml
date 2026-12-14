@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: clouddesk-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - clouddesk_mongo_data:/data/db
+
+volumes:
+  clouddesk_mongo_data:
