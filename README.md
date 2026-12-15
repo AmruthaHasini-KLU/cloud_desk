@@ -219,14 +219,43 @@ npm run lint
 
 ## Screenshots
 
-Application screenshots are not yet captured in `screenshots/` (only `screenshots/README.md` is currently present). Once MongoDB is running and the local app is started (`npm run seed` and `npm run dev`), capture the following screens before final repository submission:
+The following screenshots showcase the major features and workflows of CloudDesk, including incident reporting, response management, operational monitoring, and user dashboards.
 
-- `screenshots/01-login.png` — Login page (`http://localhost:5173/login`)
-- `screenshots/02-dashboard.png` — Operational Dashboard with KPI cards and Recharts analytics
-- `screenshots/03-incidents-list.png` — Incidents list with filters, search, and pagination
-- `screenshots/04-create-incident.png` — Report New Incident form (`/incidents/new`)
-- `screenshots/05-incident-details.png` — Incident Details page with workflow actions, comments, and audit history
-- `screenshots/06-user-management.png` — Admin User Management page (`/users`)
+- `screenshots/admin_dashboard.png` — Admin Dashboard displaying the administrative overview and incident management information.
+- `screenshots/incident_raising.png` — Incident Raising page for submitting new incidents.
+- `screenshots/live_response.png` — Live Response interface showing incident response activities.
+- `screenshots/marking_response.png` — Marking Response interface for recording incident responses.
+- `screenshots/progress_check.png` — Progress Check page for monitoring incident resolution progress.
+- `screenshots/report_incident.png` — Report Incident page for creating and submitting incident reports.
+- `screenshots/search_incidents.png` — Search Incidents interface for finding and reviewing reported incidents.
+- `screenshots/user_dashboard.png` — User Dashboard displaying the user-facing incident overview.
+- `screenshots/user-dashboard.png` — Additional User Dashboard view showing another part of the user experience.
+- `screenshots/view_request.png` — View Request page for reviewing submitted incident requests.
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin_dashboard.png)
+
+### Incident Reporting
+![Incident Raising](screenshots/incident_raising.png)
+
+![Report Incident](screenshots/report_incident.png)
+
+### Incident Response and Tracking
+![Live Response](screenshots/live_response.png)
+
+![Marking Response](screenshots/marking_response.png)
+
+![Progress Check](screenshots/progress_check.png)
+
+### Incident Search and Review
+![Search Incidents](screenshots/search_incidents.png)
+
+![View Request](screenshots/view_request.png)
+
+### User Dashboard
+![User Dashboard](screenshots/user_dashboard.png)
+
+![Additional User Dashboard View](screenshots/user-dashboard.png)
 
 ---
 
