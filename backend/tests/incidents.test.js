@@ -197,5 +197,108 @@ describe('Incidents, Comments & Audit API', () => {
     expect(filtered.body.data.incidents).toHaveLength(1);
     expect(filtered.body.data.incidents[0].title).toBe('Auth database outage');
     expect(filtered.body.meta.total).toBe(1);
+
+    const unassigned = await request(app)
+      .get('/api/incidents?assignedTo=unassigned')
+      .set('Authorization', `Bearer ${admin.token}`);
+    expect(unassigned.statusCode).toBe(200);
+    expect(unassigned.body.data.incidents).toHaveLength(2);
+  });
+
+  test('enforces role boundaries on creation assignment, priority edits, closed edits, and cascading delete', async () => {
+    const admin = await createUserWithToken({
+      name: 'Admin Ops',
+      email: 'admin-ops@clouddesk.dev',
+      role: 'ADMIN'
+    });
+    const dev = await createUserWithToken({
+      name: 'Dev Reporter',
+      email: 'dev-reporter@clouddesk.dev',
+      role: 'DEVELOPER'
+    });
+
+    const devAssignCreate = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({
+        title: 'Unauthorized assignment on create',
+        description: 'Developer should not be able to assign during creation.',
+        category: 'Application',
+        priority: 'Medium',
+        affectedService: 'billing-api',
+        assignedTo: dev.user._id.toString()
+      });
+    expect(devAssignCreate.statusCode).toBe(403);
+
+    const created = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({
+        title: 'Queue worker stalled',
+        description: 'Background job worker stopped consuming SQS messages.',
+        category: 'Application',
+        priority: 'Medium',
+        affectedService: 'job-worker'
+      });
+    expect(created.statusCode).toBe(201);
+    const incidentId = created.body.data.incident._id;
+
+    const devPriorityEdit = await request(app)
+      .put(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ priority: 'Critical' });
+    expect(devPriorityEdit.statusCode).toBe(403);
+
+    await request(app)
+      .patch(`/api/incidents/${incidentId}/status`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ status: 'In Progress' });
+    await request(app)
+      .patch(`/api/incidents/${incidentId}/status`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ status: 'Resolved' });
+    await request(app)
+      .patch(`/api/incidents/${incidentId}/status`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ status: 'Closed' });
+
+    const devEditClosed = await request(app)
+      .put(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ title: 'Should fail on closed' });
+    expect(devEditClosed.statusCode).toBe(403);
+
+    const devReopenClosed = await request(app)
+      .patch(`/api/incidents/${incidentId}/status`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ status: 'In Progress' });
+    expect(devReopenClosed.statusCode).toBe(403);
+
+    const adminReopen = await request(app)
+      .patch(`/api/incidents/${incidentId}/status`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ status: 'In Progress' });
+    expect(adminReopen.statusCode).toBe(200);
+    expect(adminReopen.body.data.incident.closedAt).toBeNull();
+
+    await request(app)
+      .post(`/api/incidents/${incidentId}/comments`)
+      .set('Authorization', `Bearer ${dev.token}`)
+      .send({ message: 'Comment before delete' });
+
+    const devDelete = await request(app)
+      .delete(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${dev.token}`);
+    expect(devDelete.statusCode).toBe(403);
+
+    const adminDelete = await request(app)
+      .delete(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${admin.token}`);
+    expect(adminDelete.statusCode).toBe(200);
+
+    const afterDelete = await request(app)
+      .get(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${admin.token}`);
+    expect(afterDelete.statusCode).toBe(404);
   });
 });

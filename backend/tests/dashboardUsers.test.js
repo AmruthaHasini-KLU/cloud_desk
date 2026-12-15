@@ -100,4 +100,81 @@ describe('Dashboard Analytics & User Management API', () => {
     expect(assignRes.statusCode).toBe(200);
     expect(assignRes.body.data.incident.assignedTo).toBeNull();
   });
+
+  test('scopes developer dashboard data and protects admin self-modification or deletion', async () => {
+    const admin = await User.create({
+      name: 'Root Admin',
+      email: 'root@clouddesk.dev',
+      password: 'Password123!',
+      role: 'ADMIN'
+    });
+    const devA = await User.create({
+      name: 'Dev Scope A',
+      email: 'deva-scope@clouddesk.dev',
+      password: 'Password123!',
+      role: 'DEVELOPER'
+    });
+    const devB = await User.create({
+      name: 'Dev Scope B',
+      email: 'devb-scope@clouddesk.dev',
+      password: 'Password123!',
+      role: 'DEVELOPER'
+    });
+
+    const adminToken = authService.signToken(admin);
+    const devAToken = authService.signToken(devA);
+
+    const incA = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        title: 'Assigned to Dev A',
+        description: 'Service alert assigned exclusively to Dev A.',
+        category: 'Network',
+        priority: 'High',
+        affectedService: 'vpn-gw',
+        assignedTo: devA._id.toString()
+      });
+
+    await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        title: 'Assigned to Dev B',
+        description: 'Service alert assigned exclusively to Dev B.',
+        category: 'Database',
+        priority: 'Critical',
+        affectedService: 'orders-db',
+        assignedTo: devB._id.toString()
+      });
+
+    const devStats = await request(app)
+      .get('/api/dashboard/stats')
+      .set('Authorization', `Bearer ${devAToken}`);
+    expect(devStats.statusCode).toBe(200);
+    expect(devStats.body.data.totalIncidents).toBe(1);
+    expect(devStats.body.data.assignedToMe).toBe(1);
+
+    const selfDemote = await request(app)
+      .put(`/api/users/${admin._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ role: 'DEVELOPER' });
+    expect(selfDemote.statusCode).toBe(400);
+
+    const selfDelete = await request(app)
+      .delete(`/api/users/${admin._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(selfDelete.statusCode).toBe(400);
+
+    const deleteDevA = await request(app)
+      .delete(`/api/users/${devA._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteDevA.statusCode).toBe(200);
+
+    const incAfterUserDelete = await request(app)
+      .get(`/api/incidents/${incA.body.data.incident._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(incAfterUserDelete.statusCode).toBe(200);
+    expect(incAfterUserDelete.body.data.incident.assignedTo).toBeNull();
+  });
 });

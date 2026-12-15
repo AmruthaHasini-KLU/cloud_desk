@@ -24,13 +24,12 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error?.response?.status === 401) {
       const requestUrl = error.config?.url || '';
       const isAuthEndpoint =
         requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
 
       if (!isAuthEndpoint) {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
         window.dispatchEvent(new CustomEvent('clouddesk:unauthorized'));
       }
     }
@@ -39,11 +38,25 @@ api.interceptors.response.use(
 );
 
 export const getApiErrorMessage = (error, fallback = 'An unexpected error occurred.') => {
+  if (!error?.response) {
+    if (
+      error?.message &&
+      error.message !== 'Network Error' &&
+      !/^AxiosError\b/i.test(error.message)
+    ) {
+      return error.message;
+    }
+    return 'Unable to reach the server. Check your connection and try again.';
+  }
+
   const data = error?.response?.data;
   if (data?.errors?.length) {
     return data.errors.map((e) => e.message).join('. ');
   }
-  return data?.message || error?.message || fallback;
+  if (error.response.status >= 500) {
+    return 'The server is temporarily unavailable. Please try again.';
+  }
+  return data?.message || fallback;
 };
 
 export default api;

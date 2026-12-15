@@ -59,6 +59,9 @@ export const CommentsSection = ({ comments = [], onAddComment, submitting = fals
         <textarea
           id="new-comment"
           rows={3}
+          maxLength={2000}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'new-comment-error' : undefined}
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
@@ -67,7 +70,11 @@ export const CommentsSection = ({ comments = [], onAddComment, submitting = fals
           placeholder="Add investigation notes, mitigation steps, or status updates..."
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {error && (
+          <p id="new-comment-error" role="alert" className="mt-1 text-xs text-red-600">
+            {error}
+          </p>
+        )}
         <div className="mt-3 flex justify-end">
           <button
             type="submit"

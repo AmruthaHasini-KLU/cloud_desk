@@ -105,7 +105,10 @@ export const AnalyticsCharts = ({ analytics }) => {
         </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard title="14-Day Incident Trend" subtitle="Reported vs resolved volume over time">
+      <ChartCard
+        title="14-Day Incident Creation Trend"
+        subtitle="Reported volume and current resolved/closed status, grouped by creation date"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={trends} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
@@ -124,7 +127,7 @@ export const AnalyticsCharts = ({ analytics }) => {
             <Area
               type="monotone"
               dataKey="resolved"
-              name="Resolved / Closed"
+              name="Current Resolved / Closed"
               stroke="#059669"
               fill="#d1fae5"
               strokeWidth={2}

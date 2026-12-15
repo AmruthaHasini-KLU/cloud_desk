@@ -11,7 +11,7 @@ import { ConfirmModal } from '../components/common/ConfirmModal';
 import { USER_ROLES, formatDateTime } from '../utils/constants';
 
 export const UserManagementPage = () => {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, setUser } = useAuth();
   const toast = useToast();
 
   const [users, setUsers] = useState([]);
@@ -60,10 +60,21 @@ export const UserManagementPage = () => {
   const handleSaveUser = async (event) => {
     event.preventDefault();
     if (!editingUser) return;
+    if (!editForm.name.trim() || editForm.name.trim().length < 2) {
+      toast.error('Name must be at least 2 characters.');
+      return;
+    }
     setSavingUser(true);
     try {
-      const updated = await userService.update(editingUser._id, editForm);
+      const updated = await userService.update(editingUser._id, {
+        ...editForm,
+        name: editForm.name.trim(),
+        department: editForm.department.trim()
+      });
       setUsers((prev) => prev.map((u) => (u._id === updated._id ? updated : u)));
+      if (updated._id === currentUser?._id) {
+        setUser(updated);
+      }
       setEditingUser(null);
       toast.success(`Updated ${updated.name}.`);
     } catch (err) {
@@ -218,10 +229,14 @@ export const UserManagementPage = () => {
 
             <form onSubmit={handleSaveUser} className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Name</label>
+                <label htmlFor="edit-user-name" className="block text-sm font-medium text-slate-700">
+                  Name
+                </label>
                 <input
+                  id="edit-user-name"
                   type="text"
                   required
+                  maxLength={80}
                   value={editForm.name}
                   onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -229,9 +244,16 @@ export const UserManagementPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Department</label>
+                <label
+                  htmlFor="edit-user-department"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Department
+                </label>
                 <input
+                  id="edit-user-department"
                   type="text"
+                  maxLength={80}
                   value={editForm.department}
                   onChange={(e) => setEditForm((p) => ({ ...p, department: e.target.value }))}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -239,8 +261,11 @@ export const UserManagementPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Role</label>
+                <label htmlFor="edit-user-role" className="block text-sm font-medium text-slate-700">
+                  Role
+                </label>
                 <select
+                  id="edit-user-role"
                   value={editForm.role}
                   disabled={editingUser._id === currentUser?._id}
                   onChange={(e) => setEditForm((p) => ({ ...p, role: e.target.value }))}

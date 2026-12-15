@@ -42,4 +42,33 @@ describe('IncidentForm Validation', () => {
       })
     );
   });
+
+  test('links resolutionNotes error to the resolution textarea in editing mode', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+
+    render(
+      <IncidentForm
+        isEditing
+        isAdmin={false}
+        initialValues={{
+          title: 'Valid Incident Title',
+          affectedService: 'auth-service',
+          description: 'Detailed description exceeding ten characters.',
+          resolutionNotes: 'x'.repeat(2001)
+        }}
+        onSubmit={onSubmit}
+      />
+    );
+
+    expect(screen.getByLabelText(/priority/i)).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /create incident/i }));
+
+    const resolutionInput = screen.getByLabelText(/resolution notes/i);
+    const errorEl = screen.getByText(/resolution notes cannot exceed 2000 characters/i);
+    expect(resolutionInput).toHaveAttribute('aria-invalid', 'true');
+    expect(resolutionInput).toHaveAttribute('aria-describedby', errorEl.id);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

@@ -83,6 +83,9 @@ export const LoginPage = () => {
                 id="login-email"
                 type="email"
                 autoComplete="email"
+                maxLength={254}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -92,7 +95,9 @@ export const LoginPage = () => {
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {fieldErrors.email && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+                <p id="login-email-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.email}
+                </p>
               )}
             </div>
 
@@ -104,6 +109,9 @@ export const LoginPage = () => {
                 id="login-password"
                 type="password"
                 autoComplete="current-password"
+                maxLength={128}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -113,7 +121,9 @@ export const LoginPage = () => {
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {fieldErrors.password && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+                <p id="login-password-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.password}
+                </p>
               )}
             </div>
 

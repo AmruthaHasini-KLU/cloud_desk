@@ -8,6 +8,7 @@ const userRoutes = require('./routes/userRoutes');
 const incidentRoutes = require('./routes/incidentRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
+const ApiError = require('./utils/ApiError');
 
 const app = express();
 
@@ -18,7 +19,7 @@ app.use(
       if (!origin || config.corsOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS policy'));
+      return callback(new ApiError(403, 'Origin not allowed by CORS policy'));
     },
     credentials: true
   })

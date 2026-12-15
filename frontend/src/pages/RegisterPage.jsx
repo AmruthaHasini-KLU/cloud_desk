@@ -94,12 +94,19 @@ export const RegisterPage = () => {
               <input
                 id="reg-name"
                 type="text"
+                maxLength={80}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? 'reg-name-error' : undefined}
                 value={form.name}
                 onChange={handleChange('name')}
                 placeholder="Alex Rivera"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
-              {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
+              {fieldErrors.name && (
+                <p id="reg-name-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
 
             <div>
@@ -109,13 +116,18 @@ export const RegisterPage = () => {
               <input
                 id="reg-email"
                 type="email"
+                maxLength={254}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
                 value={form.email}
                 onChange={handleChange('email')}
                 placeholder="alex@company.dev"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {fieldErrors.email && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+                <p id="reg-email-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.email}
+                </p>
               )}
             </div>
 
@@ -126,6 +138,7 @@ export const RegisterPage = () => {
               <input
                 id="reg-dept"
                 type="text"
+                maxLength={80}
                 value={form.department}
                 onChange={handleChange('department')}
                 placeholder="Platform Engineering"
@@ -140,13 +153,18 @@ export const RegisterPage = () => {
               <input
                 id="reg-password"
                 type="password"
+                maxLength={128}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'reg-password-error' : undefined}
                 value={form.password}
                 onChange={handleChange('password')}
                 placeholder="Minimum 6 characters"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {fieldErrors.password && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+                <p id="reg-password-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.password}
+                </p>
               )}
             </div>
 
@@ -157,13 +175,20 @@ export const RegisterPage = () => {
               <input
                 id="reg-confirm"
                 type="password"
+                maxLength={128}
+                aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                aria-describedby={
+                  fieldErrors.confirmPassword ? 'reg-confirm-error' : undefined
+                }
                 value={form.confirmPassword}
                 onChange={handleChange('confirmPassword')}
                 placeholder="Re-enter password"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {fieldErrors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.confirmPassword}</p>
+                <p id="reg-confirm-error" role="alert" className="mt-1 text-xs text-red-600">
+                  {fieldErrors.confirmPassword}
+                </p>
               )}
             </div>
 

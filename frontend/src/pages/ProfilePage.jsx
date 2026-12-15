@@ -45,7 +45,11 @@ export const ProfilePage = () => {
 
   const handlePasswordSubmit = async (event) => {
     event.preventDefault();
-    if (!passwords.currentPassword || passwords.newPassword.length < 6) {
+    if (!passwords.currentPassword) {
+      toast.error('Current password is required.');
+      return;
+    }
+    if (passwords.newPassword.length < 6) {
       toast.error('New password must be at least 6 characters.');
       return;
     }
@@ -106,6 +110,7 @@ export const ProfilePage = () => {
               <input
                 id="profile-name"
                 type="text"
+                maxLength={80}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
@@ -121,6 +126,7 @@ export const ProfilePage = () => {
               <input
                 id="profile-department"
                 type="text"
+                maxLength={80}
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
@@ -159,6 +165,7 @@ export const ProfilePage = () => {
               <input
                 id="current-password"
                 type="password"
+                maxLength={128}
                 value={passwords.currentPassword}
                 onChange={(e) =>
                   setPasswords((p) => ({ ...p, currentPassword: e.target.value }))
@@ -173,6 +180,7 @@ export const ProfilePage = () => {
               <input
                 id="new-password"
                 type="password"
+                maxLength={128}
                 value={passwords.newPassword}
                 onChange={(e) => setPasswords((p) => ({ ...p, newPassword: e.target.value }))}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
@@ -188,6 +196,7 @@ export const ProfilePage = () => {
               <input
                 id="confirm-new-password"
                 type="password"
+                maxLength={128}
                 value={passwords.confirmPassword}
                 onChange={(e) =>
                   setPasswords((p) => ({ ...p, confirmPassword: e.target.value }))

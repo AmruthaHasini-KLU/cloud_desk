@@ -32,12 +32,21 @@ export const IncidentForm = ({
     const nextErrors = {};
     if (!form.title.trim() || form.title.trim().length < 3) {
       nextErrors.title = 'Title must be at least 3 characters.';
+    } else if (form.title.trim().length > 160) {
+      nextErrors.title = 'Title cannot exceed 160 characters.';
     }
     if (!form.description.trim() || form.description.trim().length < 10) {
       nextErrors.description = 'Description must be at least 10 characters.';
+    } else if (form.description.trim().length > 5000) {
+      nextErrors.description = 'Description cannot exceed 5000 characters.';
     }
     if (!form.affectedService.trim()) {
       nextErrors.affectedService = 'Affected service is required.';
+    } else if (form.affectedService.trim().length > 120) {
+      nextErrors.affectedService = 'Affected service cannot exceed 120 characters.';
+    }
+    if (form.resolutionNotes.trim().length > 2000) {
+      nextErrors.resolutionNotes = 'Resolution notes cannot exceed 2000 characters.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -86,12 +95,19 @@ export const IncidentForm = ({
         <input
           id="incident-title"
           type="text"
+          maxLength={160}
+          aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? 'incident-title-error' : undefined}
           value={form.title}
           onChange={handleChange('title')}
           placeholder="e.g., Production Kubernetes ingress returning 502 errors"
           className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
-        {errors.title && <p className="mt-1 text-xs text-red-600">{errors.title}</p>}
+        {errors.title && (
+          <p id="incident-title-error" role="alert" className="mt-1 text-xs text-red-600">
+            {errors.title}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -142,13 +158,20 @@ export const IncidentForm = ({
           <input
             id="incident-service"
             type="text"
+            maxLength={120}
+            aria-invalid={Boolean(errors.affectedService)}
+            aria-describedby={
+              errors.affectedService ? 'incident-service-error' : undefined
+            }
             value={form.affectedService}
             onChange={handleChange('affectedService')}
             placeholder="e.g., auth-api, edge-ingress-gateway"
             className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           {errors.affectedService && (
-            <p className="mt-1 text-xs text-red-600">{errors.affectedService}</p>
+            <p id="incident-service-error" role="alert" className="mt-1 text-xs text-red-600">
+              {errors.affectedService}
+            </p>
           )}
         </div>
 
@@ -204,12 +227,19 @@ export const IncidentForm = ({
         <textarea
           id="incident-description"
           rows={4}
+          maxLength={5000}
+          aria-invalid={Boolean(errors.description)}
+          aria-describedby={errors.description ? 'incident-description-error' : undefined}
           value={form.description}
           onChange={handleChange('description')}
           placeholder="Describe symptoms, error logs, blast radius, and reproduction steps..."
           className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
-        {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
+        {errors.description && (
+          <p id="incident-description-error" role="alert" className="mt-1 text-xs text-red-600">
+            {errors.description}
+          </p>
+        )}
       </div>
 
       {isEditing && (
@@ -220,11 +250,21 @@ export const IncidentForm = ({
           <textarea
             id="incident-resolution"
             rows={3}
+            maxLength={2000}
+            aria-invalid={Boolean(errors.resolutionNotes)}
+            aria-describedby={
+              errors.resolutionNotes ? 'incident-resolution-error' : undefined
+            }
             value={form.resolutionNotes}
             onChange={handleChange('resolutionNotes')}
             placeholder="Document root cause and mitigation details..."
             className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
+          {errors.resolutionNotes && (
+            <p id="incident-resolution-error" role="alert" className="mt-1 text-xs text-red-600">
+              {errors.resolutionNotes}
+            </p>
+          )}
         </div>
       )}
 

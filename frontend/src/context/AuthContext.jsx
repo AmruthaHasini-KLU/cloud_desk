@@ -8,26 +8,37 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [sessionError, setSessionError] = useState('');
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
     setUser(null);
+    setSessionError('');
   }, []);
 
   const refreshUser = useCallback(async () => {
     const activeToken = localStorage.getItem(TOKEN_STORAGE_KEY);
     if (!activeToken) {
       setLoading(false);
+      setSessionError('');
       return null;
     }
 
     try {
       const currentUser = await authService.getMe();
       setUser(currentUser);
+      setSessionError('');
       return currentUser;
-    } catch {
-      logout();
+    } catch (error) {
+      const status = error?.response?.status;
+      if (status === 401) {
+        setSessionError('');
+      } else if (status === 403) {
+        logout();
+      } else {
+        setSessionError('We could not verify your session. Check your connection and try again.');
+      }
       return null;
     } finally {
       setLoading(false);
@@ -52,6 +63,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, result.token);
     setToken(result.token);
     setUser(result.user);
+    setSessionError('');
     return result.user;
   }, []);
 
@@ -60,6 +72,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, result.token);
     setToken(result.token);
     setUser(result.user);
+    setSessionError('');
     return result.user;
   }, []);
 
@@ -70,13 +83,14 @@ export const AuthProvider = ({ children }) => {
       loading,
       isAuthenticated: Boolean(user && token),
       isAdmin: user?.role === 'ADMIN',
+      sessionError,
       login,
       register,
       logout,
       refreshUser,
       setUser
     }),
-    [user, token, loading, login, register, logout, refreshUser]
+    [user, token, loading, sessionError, login, register, logout, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

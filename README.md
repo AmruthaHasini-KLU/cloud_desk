@@ -76,10 +76,15 @@ clouddesk/
 │   ├── .env.example
 │   └── package.json
 ├── docs/
-│   ├── ARCHITECTURE.md
 │   ├── API_DOCUMENTATION.md
-│   ├── TESTING.md
-│   └── CODE0_USAGE.md
+│   ├── ARCHITECTURE.md
+│   ├── CODE0_ACTIVITY_1.md
+│   ├── CODE0_ACTIVITY_2.md
+│   ├── CODE0_ACTIVITY_3.md
+│   ├── CODE0_ACTIVITY_4.md
+│   ├── CODE0_ACTIVITY_5.md
+│   ├── CODE0_USAGE.md
+│   └── TESTING.md
 ├── screenshots/             # Local UI screenshots (add after running locally)
 ├── docker-compose.yml       # Optional local MongoDB 7 container
 ├── .gitignore
@@ -214,25 +219,26 @@ npm run lint
 
 ## Screenshots
 
-Screenshots will be captured and stored in the `screenshots/` directory after local verification:
+Application screenshots are not yet captured in `screenshots/` (only `screenshots/README.md` is currently present). Once MongoDB is running and the local app is started (`npm run seed` and `npm run dev`), capture the following screens before final repository submission:
 
-- `screenshots/01-login.png` *(Pending local capture)*
-- `screenshots/02-dashboard.png` *(Pending local capture)*
-- `screenshots/03-incidents-list.png` *(Pending local capture)*
-- `screenshots/04-incident-details.png` *(Pending local capture)*
-- `screenshots/05-user-management.png` *(Pending local capture)*
+- `screenshots/01-login.png` — Login page (`http://localhost:5173/login`)
+- `screenshots/02-dashboard.png` — Operational Dashboard with KPI cards and Recharts analytics
+- `screenshots/03-incidents-list.png` — Incidents list with filters, search, and pagination
+- `screenshots/04-create-incident.png` — Report New Incident form (`/incidents/new`)
+- `screenshots/05-incident-details.png` — Incident Details page with workflow actions, comments, and audit history
+- `screenshots/06-user-management.png` — Admin User Management page (`/users`)
 
 ---
 
 ## AI Development Experience (Code0)
 
-This assessment requires documenting genuine interactions with the **Code0 VS Code Extension** (`frigga.code0`). Full structured templates for 5 development activities are maintained in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md) and are currently **pending real Code0 VS Code sessions** (not fabricated):
+Documented development activities and review logs are maintained in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md) alongside individual activity reports:
 
-1. **Architecture Review**: Reviewing separation of concerns across `backend/src/` routes, controllers, services, and `frontend/src/` state/API modules.
-2. **React Component Development & Review**: Inspecting and refining UI/UX flows in `IncidentDetailsPage.jsx` and `AnalyticsCharts.jsx`.
-3. **Express REST API & RBAC Review**: Auditing request validators, JWT auth middleware, and status transition rules in `incidentRoutes.js` and `incidentService.js`.
-4. **MongoDB / Mongoose Integration & Aggregation Debugging**: Verifying schema indexes, aggregation pipelines in `dashboardService.js`, and seed data in `seed.js`.
-5. **Refactoring & Test Coverage Assistance**: Reviewing and expanding Jest/Supertest and Vitest/React Testing Library specs.
+1. **Activity 1 — Architecture Review** ([docs/CODE0_ACTIVITY_1.md](docs/CODE0_ACTIVITY_1.md)): Reviewed separation of concerns across `backend/src/` and `frontend/src/`, RBAC boundaries, Mongoose schemas, and architectural risks.
+2. **Activity 2 — Frontend Review & Improvement** ([docs/CODE0_ACTIVITY_2.md](docs/CODE0_ACTIVITY_2.md)): Improved session recovery, safe API error handling, Topbar activity error feedback, form accessibility/limits, and dashboard chart wording.
+3. **Activity 3 — Full-Stack Testing & Bug Fixes** ([docs/CODE0_ACTIVITY_3.md](docs/CODE0_ACTIVITY_3.md)): Fixed swapped Topbar notification/retry handlers, misplaced `IncidentForm` resolution error, `ProfilePage` password validation, `AuthContext`/`ProtectedRoute` recovery, `UserManagementPage` self-sync, and backend JSON/CORS error codes; expanded backend and frontend test suites and verified live HTTP API integration.
+4. **Activity 4 — Final Assessment Review** ([docs/CODE0_ACTIVITY_4.md](docs/CODE0_ACTIVITY_4.md)): Audited all features, security controls, test/lint/build gates, environment configuration, and GitHub readiness.
+5. **Activity 5 — Final Documentation & Submission Preparation** ([docs/CODE0_ACTIVITY_5.md](docs/CODE0_ACTIVITY_5.md)): Updated `README.md`, organized documentation and `CODE0_USAGE.md`, verified `.gitignore` and repository hygiene, and documented remaining pre-push tasks.
 
 ---
 
@@ -251,5 +257,5 @@ This assessment requires documenting genuine interactions with the **Code0 VS Co
 
 ## GitHub Repository Information
 
-- **Repository**: _Add your GitHub repository URL prior to submission_
+- **Repository**: [https://github.com/AmruthaHasini-KLU/cloud_desk](https://github.com/AmruthaHasini-KLU/cloud_desk) (`origin`: `https://github.com/AmruthaHasini-KLU/cloud_desk.git`)
 - **Assessment**: Frigga Cloud Labs — Software Developer Intern Technical Assessment

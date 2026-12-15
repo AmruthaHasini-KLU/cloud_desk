@@ -13,6 +13,7 @@ export const Topbar = ({ onOpenSidebar }) => {
   const [activityOpen, setActivityOpen] = useState(false);
   const [activities, setActivities] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(false);
+  const [activityError, setActivityError] = useState('');
   const popoverRef = useRef(null);
 
   useEffect(() => {
@@ -29,15 +30,21 @@ export const Topbar = ({ onOpenSidebar }) => {
     const nextOpen = !activityOpen;
     setActivityOpen(nextOpen);
     if (nextOpen) {
-      setLoadingActivity(true);
-      try {
-        const items = await dashboardService.getRecentActivity(6);
-        setActivities(items);
-      } catch {
-        setActivities([]);
-      } finally {
-        setLoadingActivity(false);
-      }
+      await loadRecentActivity();
+    }
+  };
+
+  const loadRecentActivity = async () => {
+    setLoadingActivity(true);
+    setActivityError('');
+    try {
+      const items = await dashboardService.getRecentActivity(6);
+      setActivities(items);
+    } catch {
+      setActivities([]);
+      setActivityError('Recent activity is temporarily unavailable.');
+    } finally {
+      setLoadingActivity(false);
     }
   };
 
@@ -81,6 +88,8 @@ export const Topbar = ({ onOpenSidebar }) => {
           <button
             type="button"
             onClick={handleToggleNotifications}
+            aria-expanded={activityOpen}
+            aria-haspopup="true"
             className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             aria-label="Recent activity notifications"
           >
@@ -103,6 +112,17 @@ export const Topbar = ({ onOpenSidebar }) => {
               </div>
               {loadingActivity ? (
                 <p className="py-4 text-center text-xs text-slate-500">Loading activity...</p>
+              ) : activityError ? (
+                <div role="alert" className="py-3 text-center">
+                  <p className="text-xs text-red-600">{activityError}</p>
+                  <button
+                    type="button"
+                    onClick={loadRecentActivity}
+                    className="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : activities.length === 0 ? (
                 <p className="py-4 text-center text-xs text-slate-500">No recent activity yet.</p>
               ) : (

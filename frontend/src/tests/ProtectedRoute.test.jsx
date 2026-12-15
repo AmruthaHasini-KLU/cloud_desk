@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { vi } from 'vitest';
 import { ProtectedRoute, RoleRoute } from '../components/layout/ProtectedRoute';
 import { AuthContext } from '../context/AuthContext';
 
@@ -55,5 +57,32 @@ describe('Protected Navigation & Role Guards', () => {
       '/users'
     );
     expect(screen.getByText('Admin Users View')).toBeInTheDocument();
+  });
+
+  test('offers retry and sign out actions on session verification error', async () => {
+    const user = userEvent.setup();
+    const refreshUser = vi.fn();
+    const logout = vi.fn();
+
+    renderWithAuth(
+      {
+        user: null,
+        token: 'stale-token',
+        loading: false,
+        isAuthenticated: false,
+        isAdmin: false,
+        sessionError: 'We could not verify your session.',
+        refreshUser,
+        logout
+      },
+      '/dashboard'
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not verify your session/i);
+    await user.click(screen.getByRole('button', { name: /retry session verification/i }));
+    await user.click(screen.getByRole('button', { name: /sign out/i }));
+
+    expect(refreshUser).toHaveBeenCalledTimes(1);
+    expect(logout).toHaveBeenCalledTimes(1);
   });
 });
